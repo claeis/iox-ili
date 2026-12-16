@@ -45,6 +45,7 @@ import ch.interlis.ili2c.metamodel.CompositionType;
 import ch.interlis.ili2c.metamodel.Constant;
 import ch.interlis.ili2c.metamodel.Constant.Enumeration;
 import ch.interlis.ili2c.metamodel.Constraint;
+import ch.interlis.ili2c.metamodel.Container;
 import ch.interlis.ili2c.metamodel.CoordType;
 import ch.interlis.ili2c.metamodel.DataModel;
 import ch.interlis.ili2c.metamodel.Domain;
@@ -1387,17 +1388,13 @@ public class Validator implements ch.interlis.iox.IoxValidator {
                         msg=validationConfig.getConfigValue(getScopedName(constraintEntry.getKey()), ValidationConfig.MSG);
                     }
 
-					if (msg != null && msg.length()>0) {
-						msg = String.format("%s %s", msg, getDisplayName(constraint));
-					}
-
 					if(constraintEntry.getKey().getDirection()==PlausibilityConstraint.DIRECTION_AT_LEAST){ // >=
                         errs.addEvent(errFact.logInfoMsg(rsrc.getString("validatePlausibilityConstraints.calculatedValue"),">=",Double.toString(((constraintEntry.getValue().getSuccessfulResults()/constraintEntry.getValue().getTotalSumOfConstraints())*100)),Double.toString(constraintEntry.getKey().getPercentage())));                        
 						if(((constraintEntry.getValue().getSuccessfulResults()/constraintEntry.getValue().getTotalSumOfConstraints())*100) >= constraintEntry.getKey().getPercentage()){
 							// ok
 						} else {
 							if(msg!=null && msg.length()>0){
-								logMsg(checkConstraint,msg);
+								logCustomConstraintMsg(checkConstraint, msg, constraint, null, null, null);
 							} else {
 								logMsg(checkConstraint, rsrc.getString("validatePlausibilityConstraints.plausibilityConstraintIsNotTrue"), getDisplayName(constraintEntry.getKey()));
 							}
@@ -1408,7 +1405,7 @@ public class Validator implements ch.interlis.iox.IoxValidator {
 							// ok
 						} else {
 							if(msg!=null && msg.length()>0){
-								logMsg(checkConstraint,msg);
+								logCustomConstraintMsg(checkConstraint, msg, constraint, null, null, null);
 							} else {
 								logMsg(checkConstraint,rsrc.getString("validatePlausibilityConstraints.plausibilityConstraintIsNotTrue"), getDisplayName(constraintEntry.getKey()));
 							}
@@ -1462,15 +1459,15 @@ public class Validator implements ch.interlis.iox.IoxValidator {
 
 		        if(uniquenessConstraint.getPrefix()!=null){
 		            PathEl[] attrPath = uniquenessConstraint.getPrefix().getPathElements();
-		            visitStructEle(checkUniqueConstraint,uniquenessConstraint,seenValues,iomObjOid, aClass1,attrPath,0,parentObject,iomObj, role);
+		            visitStructEle(checkUniqueConstraint,uniquenessConstraint,seenValues,iomObjOid, aClass1,attrPath,0,parentObject,iomObj,iomObj, role);
 		        }else {
-	                visitStructEle(checkUniqueConstraint,uniquenessConstraint,seenValues,iomObjOid, aClass1,null,0,parentObject,iomObj,role);
+	                visitStructEle(checkUniqueConstraint,uniquenessConstraint,seenValues,iomObjOid, aClass1,null,0,parentObject,iomObj,iomObj,role);
 		        }
 			}
 		}
 	}
 	
-	private void visitStructEle(String checkUniqueConstraint,UniquenessConstraint uniquenessConstraint, HashMap<UniquenessConstraint, HashMap<AttributeArray, String>> seenValues, String iomObjOid, Viewable iomObjClass, PathEl[] attrPath, int i, IomObject parentObject, IomObject iomObj,RoleDef role) {
+	private void visitStructEle(String checkUniqueConstraint,UniquenessConstraint uniquenessConstraint, HashMap<UniquenessConstraint, HashMap<AttributeArray, String>> seenValues, String iomObjOid, Viewable iomObjClass, PathEl[] attrPath, int i, IomObject parentObject, IomObject constraintObj, IomObject iomObj,RoleDef role) {
 	    if(attrPath==null || i>=attrPath.length) {
 	        OutParam<AttributeArray> values = new OutParam<AttributeArray>();
             String oidOfObjectWithDuplicateValue = validateUnique(seenValues,iomObjOid,parentObject,iomObj,uniquenessConstraint, values, role);
@@ -1483,8 +1480,7 @@ public class Validator implements ch.interlis.iox.IoxValidator {
                     msg=validationConfig.getConfigValue(getScopedName(uniquenessConstraint), ValidationConfig.MSG);
                 }
                 if(msg!=null && msg.length()>0){
-                    msg = String.format("%s %s", msg, getDisplayName(uniquenessConstraint));
-                    logMsg(checkUniqueConstraint,msg);
+                    logCustomConstraintMsg(checkUniqueConstraint, msg, uniquenessConstraint, parentObject, constraintObj, role);
                 } else {
                     logMsg(checkUniqueConstraint,rsrc.getString("visitStructEle.uniqueIsViolatedValuesAlreadyExistInObject"), getDisplayName(uniquenessConstraint), values.value.valuesAsString(), formatObjectId(oidOfObjectWithDuplicateValue,iomObjClass));
                 }
@@ -1495,7 +1491,7 @@ public class Validator implements ch.interlis.iox.IoxValidator {
         int structElec=iomObj.getattrvaluecount(attrName);
         for(int structElei=0;structElei<structElec;structElei++) {
             IomObject structEle=iomObj.getattrobj(attrName, structElei);
-            visitStructEle(checkUniqueConstraint,uniquenessConstraint, seenValues, iomObjOid, iomObjClass,attrPath,i+1,parentObject,structEle, role);
+            visitStructEle(checkUniqueConstraint,uniquenessConstraint, seenValues, iomObjOid, iomObjClass,attrPath,i+1,parentObject,constraintObj,structEle, role);
         }
     }
     private String formatObjectId(String oid,Viewable classOfOid) {
@@ -1510,6 +1506,97 @@ public class Validator implements ch.interlis.iox.IoxValidator {
             keymsg = validationConfig.getConfigValue(iomObj.getobjecttag(), ValidationConfig.KEYMSG);
             return keymsg != null ? LogEventFactory.formatMessage(keymsg, iomObj) : oid;
         }
+    }
+
+    /** Logs the user defined message resolving attribute and path placeholders (for example {attr} or {path->attr}). */
+    private void logCustomConstraintMsg(String validateKind, String msgTemplate, Constraint constraint, IomObject parentObject, IomObject iomObj, RoleDef firstRole) {
+        String msg = resolveMsgPlaceholders(msgTemplate, constraint, parentObject, iomObj, firstRole);
+        logMsg(validateKind, "{0} {1}", msg, getDisplayName(constraint));
+    }
+
+    private String resolveMsgPlaceholders(String msgTemplate, Constraint constraint, IomObject parentObject, IomObject iomObj, RoleDef firstRole) {
+        StringBuilder msg = new StringBuilder();
+        int pos = 0;
+        while (true) {
+            int start = msgTemplate.indexOf('{', pos);
+            int end = start < 0 ? -1 : msgTemplate.indexOf('}', start);
+            if (end < 0) {
+                return msg.append(msgTemplate.substring(pos)).toString();
+            }
+            msg.append(msgTemplate, pos, start);
+            String value = resolveMsgPlaceholder(msgTemplate.substring(start + 1, end), constraint, parentObject, iomObj, firstRole);
+            if (value != null) {
+                msg.append(value);
+            }
+            pos = end + 1;
+        }
+    }
+
+    private String resolveMsgPlaceholder(String placeholder, Constraint constraint, IomObject parentObject, IomObject iomObj, RoleDef firstRole) {
+        if (iomObj == null) {
+            return null;
+        }
+        if (!placeholder.contains("->")) {
+            // attribute name without path
+            return iomObj.getattrvalue(placeholder);
+        }
+        PathEl[] attrPath = getMsgAttrPath(placeholder, constraint);
+        if (attrPath == null) {
+            return null;
+        }
+        Value value;
+        try {
+            value = getValueFromObjectPath(parentObject, iomObj, attrPath, firstRole);
+        } catch (Exception e) {
+            errs.addEvent(errFact.logWarningMsg(rsrc.getString("msgAttrPath.resolvePlaceholder"), constraint.getScopedName(), placeholder, e.getMessage()));
+            return null;
+        }
+        if (value.skipEvaluation()) {
+            return null;
+        }
+        String[] values = value.getValues();
+        if (values != null && values.length > 1) {
+            StringBuilder joined = new StringBuilder(values[0]);
+            for (int i = 1; i < values.length; i++) {
+                joined.append(", ").append(values[i]);
+            }
+            return joined.toString();
+        }
+        return value.getValue();
+    }
+
+    // parsed attribute paths of message placeholders using class name and path as keys. null if the path is invalid
+    private final Map<String, PathEl[]> msgAttrPaths = new HashMap<String, PathEl[]>();
+    private PathEl[] getMsgAttrPath(String attrPath, Constraint constraint) {
+        Container<?> container = constraint.getContainer();
+        String className = container.getScopedName(null);
+        String key = className + ":" + attrPath;
+        if (msgAttrPaths.containsKey(key)) {
+            return msgAttrPaths.get(key);
+        }
+        PathEl[] pathEls = null;
+        if (container instanceof Viewable) {
+            try {
+                ObjectPath objPath = parseObjectOrAttributePath((Viewable<?>) container, attrPath);
+                pathEls = objPath != null ? objPath.getPathElements() : null;
+                if (pathEls != null) {
+                    for (PathEl pathEl : pathEls) {
+                        // invalid segments can be null, mark the full path as invalid
+                        if (pathEl == null) {
+                            pathEls = null;
+                            break;
+                        }
+                    }
+                }
+            } catch (Ili2cException e) {
+                // the parser fails on unknown segments before the last one and on syntax errors
+            }
+            if (pathEls == null) {
+                errs.addEvent(errFact.logWarningMsg(rsrc.getString("msgAttrPath.invalidAttrPath"), getScopedName(constraint), attrPath, className));
+            }
+        }
+        msgAttrPaths.put(key, pathEls);
+        return pathEls;
     }
 
     private HashMap<SetConstraint,Collection<String>> setConstraints=new HashMap<SetConstraint,Collection<String>>();
@@ -1635,8 +1722,7 @@ public class Validator implements ch.interlis.iox.IoxValidator {
                             msg=validationConfig.getConfigValue(getScopedName(setConstraint), ValidationConfig.MSG);
                         }
                         if(msg!=null && msg.length()>0){
-                            msg = String.format("%s %s", msg, getDisplayName(setConstraint));
-                            logMsg(checkConstraint,msg);
+                            logCustomConstraintMsg(checkConstraint, msg, setConstraint, null, iomObj, null);
                         } else {
                             String constraintIdentifier = setConstraint+":"+constraintName+(setConstraint.perBasket() ? ":Basket("+currentBasketId+")" : "");
                             if(!setConstraintOufputReduction.contains(constraintIdentifier)){
@@ -1683,8 +1769,7 @@ public class Validator implements ch.interlis.iox.IoxValidator {
 						        msg=validationConfig.getConfigValue(constraintName, ValidationConfig.MSG);
 						    }
 							if(msg!=null && msg.length()>0){
-								msg = String.format("%s %s", msg, getDisplayName(mandatoryConstraintObj));
-								logMsg(checkConstraint,msg);
+								logCustomConstraintMsg(checkConstraint, msg, mandatoryConstraintObj, parentObject, iomObj, firstRole);
 							} else {
 								logMsg(checkConstraint,rsrc.getString("validateMandatoryConstraint.mandatoryConstraintIsNotTrue"), getDisplayName(mandatoryConstraintObj));
 							}
@@ -3482,8 +3567,7 @@ public class Validator implements ch.interlis.iox.IoxValidator {
                         msg=validationConfig.getConfigValue(constraintName, ValidationConfig.MSG);
                     }
                     if(msg!=null && msg.length()>0){
-                        msg = String.format("%s %s", msg, getDisplayName(existenceConstraint));
-                        logMsg(checkConstraint,msg);
+                        logCustomConstraintMsg(checkConstraint, msg, existenceConstraint, null, iomObj, null);
                     } else {
                         logMsg(checkConstraint, rsrc.getString("validateExistenceConstraint.valueOfTheAttributeWasNotFoundInTheConditionClass"), getDisplayName(existenceConstraint), restrictedAttrName.toString(), iomObj.getobjecttag().toString());
                     }
