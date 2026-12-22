@@ -1229,7 +1229,7 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value of the attribute attr5 of ExistenceConstraints23.Topic.ClassA was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value <lars> of the attribute attr5 of ExistenceConstraints23.Topic.ClassA was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 	
 	// Es wird getestet, ob eine Fehlermeldung ausgegeben wird, wenn das Attr5 der KlasseA ueber die
@@ -1257,7 +1257,7 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value of the attribute attr5 of ExistenceConstraints23.Topic.ClassAp was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value <lars> of the attribute attr5 of ExistenceConstraints23.Topic.ClassAp was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 	
 	@Test
@@ -1307,7 +1307,7 @@ public class ExistenceConstraints23Test {
         validator.validate(new EndTransferEvent());
         // Asserts
         assertTrue(logger.getErrs().size()==1);
-        assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassB.Constraint1 is violated! The value of the attribute attr1 of ExistenceConstraints23.Topic.ClassB was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+        assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassB.Constraint1 is violated! The value <lars> of the attribute attr1 of ExistenceConstraints23.Topic.ClassB was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
     }
 	
 	// Es soll getestet werden, ob eine Fehlermeldung ausgegeben wird, wenn die beiden constraint Attribute nicht uebereinstimmen.
@@ -1332,7 +1332,7 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value of the attribute attr5 of ExistenceConstraints23.Topic.ClassA was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value <lars> of the attribute attr5 of ExistenceConstraints23.Topic.ClassA was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 
 	// Es soll getestet werden, ob eine Fehlermeldung ausgegeben wird, wenn das Condition Attributes welche ueber eine weitere Klasse extended wird, mit dem Attribute in ClassA uebereinstimmt.
@@ -1357,7 +1357,7 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value of the attribute attr5 of ExistenceConstraints23.Topic.ClassA was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value <ben> of the attribute attr5 of ExistenceConstraints23.Topic.ClassA was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 
 	// Es soll getestet werden, ob eine Fehlermeldung ausgegeben wird, wenn die beiden 1d Coord constraint Attribute nicht uebereinstimmen.
@@ -1385,7 +1385,7 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint ExistenceConstraints23Coords.Topic.ClassCoord1d.Constraint1 is violated! The value of the attribute attr1 of ExistenceConstraints23Coords.Topic.ClassCoord1d was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23Coords.Topic.ClassCoord1d.Constraint1 is violated! The value <480001.000> of the attribute attr1 of ExistenceConstraints23Coords.Topic.ClassCoord1d was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 
 	// Es soll getestet werden, ob eine Fehlermeldung ausgegeben wird, wenn die beiden 2d Coords constraint Attribute nicht uebereinstimmen. 
@@ -1415,7 +1415,7 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint ExistenceConstraints23Coords.Topic.ClassCoord2d.Constraint1 is violated! The value of the attribute attr1 of ExistenceConstraints23Coords.Topic.ClassCoord2d was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23Coords.Topic.ClassCoord2d.Constraint1 is violated! The value <480000.000, 70001.000> of the attribute attr1 of ExistenceConstraints23Coords.Topic.ClassCoord2d was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 	
 	// Es soll getestet werden, ob eine Fehlermeldung ausgegeben wird, wenn die beiden 3d Coord constraint Attribute nicht uebereinstimmen.
@@ -1447,7 +1447,7 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint ExistenceConstraints23Coords.Topic.ClassCoord3d.Constraint1 is violated! The value of the attribute attr1 of ExistenceConstraints23Coords.Topic.ClassCoord3d was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23Coords.Topic.ClassCoord3d.Constraint1 is violated! The value <480000.000, 70000.000, 4001.000> of the attribute attr1 of ExistenceConstraints23Coords.Topic.ClassCoord3d was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 	
 	// Es soll getestet werden, ob eine Fehlermeldung ausgegeben wird, wenn die beiden 2d Polyline constraint Attribute nicht uebereinstimmen.
@@ -2136,7 +2136,7 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertEquals(1,logger.getErrs().size());
-		assertEquals("Existence constraint ExistenceConstraints23.Topic.structureBase.Constraint1 is violated! The value of the attribute attr1 of ExistenceConstraints23.Topic.structureBase was not found in the condition class.",logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23.Topic.structureBase.Constraint1 is violated! The value <urs> of the attribute attr1 of ExistenceConstraints23.Topic.structureBase was not found in the condition class.",logger.getErrs().get(0).getEventMsg());
 	}
 	
 	// Es wird getestet ob eine Fehlermeldung ausgegeben wird, wenn
@@ -2234,7 +2234,7 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value of the attribute attr5 of ExistenceConstraints23.Topic.ClassA was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value <lars> of the attribute attr5 of ExistenceConstraints23.Topic.ClassA was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 	
 	// Prueft die Konfiguration: constraint validation.
@@ -2262,7 +2262,7 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value of the attribute attr5 of ExistenceConstraints23.Topic.ClassA was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23.Topic.ClassA.Constraint1 is violated! The value <lars> of the attribute attr5 of ExistenceConstraints23.Topic.ClassA was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 	
 	// Prueft die Konfiguration: constraint validation.
@@ -2333,6 +2333,6 @@ public class ExistenceConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint ExistenceConstraints23Assoc.Topic.Gemeinde.Constraint1 is violated! The value of the attribute Nummer of ExistenceConstraints23Assoc.Topic.Gemeinde was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint ExistenceConstraints23Assoc.Topic.Gemeinde.Constraint1 is violated! The value <3999> of the attribute Nummer of ExistenceConstraints23Assoc.Topic.Gemeinde was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 }

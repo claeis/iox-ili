@@ -134,7 +134,7 @@ public class ViewConstraintsTest {
 
         AssertAllEventMessages(
                 logger.getErrs(),
-                "Existence constraint ViewConstraints.TopicA.ViewExistence.ExistsInB is violated! The value of the attribute Name of ViewConstraints.TopicA.ClassExistenceA was not found in the condition class."
+                "Existence constraint ViewConstraints.TopicA.ViewExistence.ExistsInB is violated! The value <Missing> of the attribute Name of ViewConstraints.TopicA.ClassExistenceA was not found in the condition class."
         );
     }
 

@@ -113,7 +113,7 @@ public class ViewSelectionTest {
 
         AssertAllEventMessages(
                 logger.getErrs(),
-                "Existence constraint ViewSelection.TopicA.ViewExistence.ExistsInB is violated! The value of the attribute Name of ViewSelection.TopicA.ClassExistenceA was not found in the condition class."
+                "Existence constraint ViewSelection.TopicA.ViewExistence.ExistsInB is violated! The value <Missing> of the attribute Name of ViewSelection.TopicA.ClassExistenceA was not found in the condition class."
         );
     }
 

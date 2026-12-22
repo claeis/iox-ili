@@ -345,7 +345,7 @@ public class ErrorMsg23Test {
 
 		assertEquals(8, logger.getErrs().size());
 		assertLogContainsMessage(logger.getErrs(), "Mandatory Constraint ErrorMsgTest23.Topic.ClassH.Constraint2 is not true.");
-		assertLogContainsMessage(logger.getErrs(), "Existence constraint ErrorMsgTest23.Topic.ClassH.Constraint6 is violated! The value of the attribute Attr of ErrorMsgTest23.Topic.ClassH was not found in the condition class.");
+		assertLogContainsMessage(logger.getErrs(), "Existence constraint ErrorMsgTest23.Topic.ClassH.Constraint6 is violated! The value <OLOGBENS> of the attribute Attr of ErrorMsgTest23.Topic.ClassH was not found in the condition class.");
 		assertLogContainsMessage(logger.getErrs(), "Unique constraint ErrorMsgTest23.Topic.ClassH.Constraint3 is violated! Values OLOGBENS already exist in Object: o1");
 		assertLogContainsMessage(logger.getErrs(), "Set Constraint ErrorMsgTest23.Topic.ClassH.Constraint1 is not true.");
 		assertLogContainsMessage(logger.getErrs(), "Plausibility Constraint ErrorMsgTest23.Topic.ClassH.Constraint4 is not true.");
@@ -368,7 +368,7 @@ public class ErrorMsg23Test {
 		assertEquals(8, logger.getErrs().size());
 		assertLogContainsMessage(logger.getErrs(), "Mandatory Constraint ErrorMsgTest23.Topic.ClassH.Constraint2 (MANDATORY CONSTRAINT Attr <> Attr;) is not true.");
 		assertLogContainsMessage(logger.getErrs(), "Unique constraint ErrorMsgTest23.Topic.ClassH.Constraint3 (UNIQUE Attr;) is violated! Values OLOGBENS already exist in Object: o1");
-		assertLogContainsMessage(logger.getErrs(), "Existence constraint ErrorMsgTest23.Topic.ClassH.Constraint6 (EXISTENCE CONSTRAINT Attr REQUIRED IN ErrorMsgTest23.Topic.ClassA:attrA2;) is violated! The value of the attribute Attr of ErrorMsgTest23.Topic.ClassH was not found in the condition class.");
+		assertLogContainsMessage(logger.getErrs(), "Existence constraint ErrorMsgTest23.Topic.ClassH.Constraint6 (EXISTENCE CONSTRAINT Attr REQUIRED IN ErrorMsgTest23.Topic.ClassA:attrA2;) is violated! The value <OLOGBENS> of the attribute Attr of ErrorMsgTest23.Topic.ClassH was not found in the condition class.");
 		assertLogContainsMessage(logger.getErrs(), "Set Constraint ErrorMsgTest23.Topic.ClassH.Constraint1 (SET CONSTRAINT Attr <> Attr;) is not true.");
 		assertLogContainsMessage(logger.getErrs(), "Plausibility Constraint ErrorMsgTest23.Topic.ClassH.Constraint4 (CONSTRAINT <= 50.0% Attr == Attr;) is not true.");
 		assertLogContainsMessage(logger.getErrs(), "Plausibility Constraint ErrorMsgTest23.Topic.ClassH.Constraint5 (CONSTRAINT >= 50.0% Attr <> Attr;) is not true.");

@@ -319,7 +319,7 @@ public class ReferenceData24Test {
         validator.validate(new EndTransferEvent());
         // Asserts
         assertEquals(1,logger.getErrs().size());
-        assertEquals("Existence constraint ReferenceData24.TopicC.ClassB.Constraint1 is violated! The value of the attribute attrB1 of ReferenceData24.TopicC.ClassB was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+        assertEquals("Existence constraint ReferenceData24.TopicC.ClassB.Constraint1 is violated! The value <value1> of the attribute attrB1 of ReferenceData24.TopicC.ClassB was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
     }
     @Test
     public void existenceConstraint_refdata_notAllObjects_Ok(){
