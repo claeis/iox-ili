@@ -4,6 +4,7 @@ ideas/open issues
 
 iox-ili 1.24.7 (2026-11-xx)
 -----------------------------
+- ItfWriter2/ItfAreaPolygon2Linetable: fix valid self overlapping polygons (ili2db#597)
 
 iox-ili 1.24.6 (2026-11-11)
 -----------------------------

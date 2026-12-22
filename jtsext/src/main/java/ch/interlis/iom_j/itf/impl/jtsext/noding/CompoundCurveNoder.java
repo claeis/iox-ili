@@ -30,6 +30,10 @@ public class CompoundCurveNoder
   private boolean isNoded=false;
   private boolean validateOnly=false;
   private boolean enableCommonSegments=false;
+  /** max. zulaessiger Overlap (INTERLIS: WITHOUT OVERLAPS &gt; x) zwischen Bogen und Segment an einem gemeinsamen Stuetzpunkt.
+   * 0.0 = keine Toleranz (bisheriges Verhalten).
+   */
+  private double maxOverlaps=0.0;
   
   /**
    * Creates a new noding validator for a given set of linework.
@@ -267,6 +271,14 @@ private void computeIntersects(int ss0Idx,CompoundCurve ss0, int ss1Idx,Compound
 					
 						  ){
 					  // ok (Schnittpunkte sind Endpunkte)
+			  }else if(isValidOverlapAtCommonVertex(e0,segIndex0,e1,segIndex1,s0,s1,p00,p01,p10,p11)){
+				  // zulaessiger Overlap (< maxOverlaps) an einem gemeinsamen Stuetzpunkt;
+				  // Geometrie bleibt unveraendert, der Reader entfernt den Overlap beim Lesen (wie bei Original-ITF)
+				  if(!validateOnly && e0!=e1){
+					  Coordinate common=getCommonVertex(p00,p01,p10,p11);
+					  createNode(e0,common.equals2D(p00)?segIndex0:segIndex0+1);
+					  createNode(e1,common.equals2D(p10)?segIndex1:segIndex1+1);
+				  }
 			  }else{
 				  if(validateOnly){
 					  segIntAdd(li.getIntersection(0),li.getIntersection(1),e0_i,e0,e1_i,e1,s0,s1,li.getOverlap(),false);
@@ -338,6 +350,37 @@ private void computeIntersects(int ss0Idx,CompoundCurve ss0, int ss1Idx,Compound
 	}
 
 
+	private boolean isValidOverlapAtCommonVertex(CompoundCurve e0,int segIndex0,CompoundCurve e1,int segIndex1,
+			CurveSegment s0,CurveSegment s1,Coordinate p00,Coordinate p01,Coordinate p10,Coordinate p11) {
+		if(maxOverlaps<=0.0 || li.getOverlap()==null || li.getOverlap()>=maxOverlaps) {
+			return false;
+		}
+		if(!(s0 instanceof ArcSegment) && !(s1 instanceof ArcSegment)) {
+			return false;
+		}
+		Coordinate common=getCommonVertex(p00,p01,p10,p11);
+		if(common==null || !li.isIntersection(common)) {
+			return false;
+		}
+		if(e0==e1) {
+			// nur aufeinanderfolgende Segmente derselben Linie (inkl. Ringschluss)
+			int d=Math.abs(segIndex0-segIndex1);
+			return d==1 || d==e0.getNumSegments()-1;
+		}
+		return true;
+	}
+	private static Coordinate getCommonVertex(Coordinate p00,Coordinate p01,Coordinate p10,Coordinate p11) {
+		if(p00.equals2D(p10) || p00.equals2D(p11)) return p00;
+		if(p01.equals2D(p10) || p01.equals2D(p11)) return p01;
+		return null;
+	}
+    public double getMaxOverlaps() {
+        return maxOverlaps;
+    }
+    /** setzt die Toleranz fuer zulaessige Overlaps (Bogen/Segment an gemeinsamem Stuetzpunkt); 0.0=keine. */
+    public void setMaxOverlaps(double maxOverlaps) {
+        this.maxOverlaps = maxOverlaps;
+    }
 	public void checkValid() {
 		if(!isValid()){
 			throw new IllegalArgumentException("intersections");
