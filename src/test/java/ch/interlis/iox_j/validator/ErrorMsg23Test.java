@@ -50,9 +50,19 @@ public class ErrorMsg23Test {
 	private static final String ILI_CLASSG_WITH_AREAREAS_CONSTRAINT = "ErrorMsgTest23.Topic.ClassG";
 	private static final String ILI_CLASSH_WITH_ALL_FAILING_CONSTRAINTS = "ErrorMsgTest23.Topic.ClassH";
 	private static final String ILI_CLASSI_WITH_ALL_FAILING_CONSTRAINTS_ILIVALID_MSG = "ErrorMsgTest23.Topic.ClassI";
+	private static final String ILI_CLASSJ = "ErrorMsgTest23.Topic.ClassJ";
+	private static final String ILI_CLASSJ_CONSTRAINT = ILI_CLASSJ + ".constraint";
+	private static final String ILI_CLASSK = "ErrorMsgTest23.Topic.ClassK";
+	private static final String ILI_CLASSL = "ErrorMsgTest23.Topic.ClassL";
+	private static final String ILI_CLASSL_CONSTRAINT = ILI_CLASSL + ".constraint";
+	private static final String ILI_CLASSM = "ErrorMsgTest23.Topic.ClassM";
+	private static final String ILI_CLASSMCLASSK_CONSTRAINT = "ErrorMsgTest23.Topic.ClassMClassK.constraint";
 	// STRUCTS
 	private static final String ILI_STRUCTB = "ErrorMsgTest23.Topic.StructB";
 	private static final String ILI_STRUCTB_POINT = "point";
+	private static final String ILI_STRUCTJ = "ErrorMsgTest23.Topic.StructJ";
+	private static final String ILI_STRUCTM = "ErrorMsgTest23.Topic.StructM";
+	private static final String ILI_STRUCTM_CONSTRAINT = ILI_STRUCTM + ".constraint";
 	// OID
 	private final static String OID="o1";
 	private final static String OID_2 = "o2";
@@ -274,6 +284,135 @@ public class ErrorMsg23Test {
         IoxLogEvent err = logger.getErrs().get(0);
         assertEquals("Msg_lang TestKey ErrorMsgTest23.Topic.ClassD.constrA",err.getEventMsg());
     }
+
+	@Test
+	public void msgStructAttrPath() {
+		Iom_jObject iomObj = new Iom_jObject(ILI_CLASSJ, OID);
+		iomObj.addattrobj("items", createStructJ("A"));
+		iomObj.addattrobj("items", createStructJ("B"));
+
+		modelConfig.setConfigValue(ILI_CLASSJ_CONSTRAINT, ValidationConfig.MSG, "Items {items->name}");
+
+		validateObjects(iomObj);
+
+		assertEquals(1, logger.getErrs().size());
+		assertEquals("Items A, B " + ILI_CLASSJ_CONSTRAINT, logger.getErrs().get(0).getEventMsg());
+	}
+
+	@Test
+	public void msgRoleAttrPath() {
+		Iom_jObject parent = new Iom_jObject(ILI_CLASSK, OID_2);
+		parent.setattrvalue("label", "ParentLabel");
+		Iom_jObject iomObj = new Iom_jObject(ILI_CLASSJ, OID);
+		Iom_jObject parentRef = new Iom_jObject(Iom_jObject.REF, null);
+		parentRef.setobjectrefoid(OID_2);
+		iomObj.addattrobj("parent", parentRef);
+
+		modelConfig.setConfigValue(ILI_CLASSJ_CONSTRAINT, ValidationConfig.MSG, "Parent {parent->label} {parent->label}");
+
+		validateObjects(parent, iomObj);
+
+		assertEquals(1, logger.getErrs().size());
+		assertEquals("Parent ParentLabel ParentLabel " + ILI_CLASSJ_CONSTRAINT, logger.getErrs().get(0).getEventMsg());
+	}
+
+	@Test
+	public void msgRoleAttrPathNoDoubleExpand() {
+		Iom_jObject parent = new Iom_jObject(ILI_CLASSK, OID_2);
+		parent.setattrvalue("label", "{items->name}"); // value must not be interpreted as a placeholder
+		Iom_jObject iomObj = new Iom_jObject(ILI_CLASSJ, OID);
+		Iom_jObject parentRef = new Iom_jObject(Iom_jObject.REF, null);
+		parentRef.setobjectrefoid(OID_2);
+		iomObj.addattrobj("parent", parentRef);
+
+		modelConfig.setConfigValue(ILI_CLASSJ_CONSTRAINT, ValidationConfig.MSG, "Parent {parent->label}");
+
+		validateObjects(parent, iomObj);
+
+		assertEquals(1, logger.getErrs().size());
+		assertEquals("Parent {items->name} " + ILI_CLASSJ_CONSTRAINT, logger.getErrs().get(0).getEventMsg());
+	}
+
+	@Test
+	public void msgInvalidAttrPath() {
+		Iom_jObject iomObj = new Iom_jObject(ILI_CLASSJ, OID);
+
+		modelConfig.setConfigValue(ILI_CLASSJ_CONSTRAINT, ValidationConfig.MSG, "Bad [{items->unknown}]");
+
+		validateObjects(iomObj);
+
+		assertEquals(1, logger.getErrs().size());
+		assertEquals("Bad [] " + ILI_CLASSJ_CONSTRAINT, logger.getErrs().get(0).getEventMsg());
+		assertLogContainsMessage(logger.getWarn(), "Custom message of " + ILI_CLASSJ_CONSTRAINT + ": items->unknown is not a valid attribute path of " + ILI_CLASSJ + ".");
+	}
+
+	@Test
+	public void msgInvalidFirstAttrPathSegment() {
+		Iom_jObject iomObj = new Iom_jObject(ILI_CLASSJ, OID);
+
+		modelConfig.setConfigValue(ILI_CLASSJ_CONSTRAINT, ValidationConfig.MSG, "Bad [{unknown->name}]");
+
+		validateObjects(iomObj);
+
+		assertEquals(1, logger.getErrs().size());
+		assertEquals("Bad [] " + ILI_CLASSJ_CONSTRAINT, logger.getErrs().get(0).getEventMsg());
+		assertLogContainsMessage(logger.getWarn(), "Custom message of " + ILI_CLASSJ_CONSTRAINT + ": unknown->name is not a valid attribute path of " + ILI_CLASSJ + ".");
+	}
+
+	@Test
+	public void msgWithPathInMetaAttribute() {
+		modelConfig.mergeIliMetaAttrs(td);
+
+		Iom_jObject iomObj = new Iom_jObject(ILI_CLASSL, OID);
+		iomObj.addattrobj("items", createStructJ("A"));
+
+		validateObjects(iomObj);
+
+		assertEquals(1, logger.getErrs().size());
+		assertEquals("Custom error message for A " + ILI_CLASSL_CONSTRAINT, logger.getErrs().get(0).getEventMsg());
+	}
+
+	@Test
+	public void msgAttrPathOfStructConstraint() {
+		Iom_jObject struct = new Iom_jObject(ILI_STRUCTM, null);
+		struct.setattrvalue("code", "S1");
+		struct.addattrobj("subItems", createStructJ("A"));
+		Iom_jObject iomObj = new Iom_jObject(ILI_CLASSM, OID);
+		iomObj.setattrvalue("code", "M1");
+		iomObj.addattrobj("items", struct);
+
+		// placeholders start at the structure element
+		modelConfig.setConfigValue(ILI_STRUCTM_CONSTRAINT, ValidationConfig.MSG, "Sub {subItems->name} of {code}");
+
+		validateObjects(iomObj);
+
+		assertEquals(1, logger.getErrs().size());
+		assertEquals("Sub A of S1 " + ILI_STRUCTM_CONSTRAINT, logger.getErrs().get(0).getEventMsg());
+	}
+
+	@Test
+	public void msgAttrPathOfEmbeddedAssociationConstraint() {
+		Iom_jObject parent = new Iom_jObject(ILI_CLASSK, OID_2);
+		parent.setattrvalue("label", "ParentLabel");
+		Iom_jObject iomObj = new Iom_jObject(ILI_CLASSM, OID);
+		iomObj.setattrvalue("code", "M1");
+		Iom_jObject parentRef = new Iom_jObject(Iom_jObject.REF, null);
+		parentRef.setobjectrefoid(OID_2);
+		iomObj.addattrobj("parentK", parentRef);
+
+		modelConfig.setConfigValue(ILI_CLASSMCLASSK_CONSTRAINT, ValidationConfig.MSG, "Link {itemM->code} to {parentK->label}");
+
+		validateObjects(parent, iomObj);
+
+		assertEquals(1, logger.getErrs().size());
+		assertEquals("Link M1 to ParentLabel " + ILI_CLASSMCLASSK_CONSTRAINT, logger.getErrs().get(0).getEventMsg());
+	}
+
+	private static Iom_jObject createStructJ(String name) {
+		Iom_jObject struct = new Iom_jObject(ILI_STRUCTJ, null);
+		struct.setattrvalue("name", name);
+		return struct;
+	}
 
 	// die Geometry Error Message muss die unten genannten Inhalte der Koordinaten: C1 und C2 enthalten.
 	@Test
