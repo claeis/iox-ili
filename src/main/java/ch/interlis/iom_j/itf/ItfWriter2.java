@@ -236,7 +236,12 @@ public class ItfWriter2 implements ch.interlis.iox.IoxWriter {
 										String attrName=attr.getName();
 										String lineTableName=tableQName+"_"+attrName;
 										EhiLogger.logState("build linetable "+lineTableName+"...");
-										ItfAreaPolygon2Linetable allLines=new ItfAreaPolygon2Linetable(tableQName, recman);
+										double maxOverlaps=0.0;
+										Type attrType=attr.getDomainResolvingAliases();
+										if(attrType instanceof AreaType && ((AreaType)attrType).getMaxOverlap()!=null){
+											maxOverlaps=((AreaType)attrType).getMaxOverlap().doubleValue();
+										}
+										ItfAreaPolygon2Linetable allLines=new ItfAreaPolygon2Linetable(tableQName, recman, maxOverlaps);
 										// FORALL main objects
 										java.util.Map<String, IomObject> pool=getObjectPool(tableQName);
 										for(String mainObjTid : pool.keySet()){

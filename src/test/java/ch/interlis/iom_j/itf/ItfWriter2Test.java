@@ -195,5 +195,34 @@ public class ItfWriter2Test extends AbstractItfWriterTest {
         writer=null;
         assertTrue(itfFileEqual(in, out));
     }
+    @Test
+    public void testAreaWithOverlap() throws Iox2jtsException, IoxException {
+        File in=new File(TEST_IN,"TestAreaWithOverlap.itf");
+        File out=new File(TEST_OUT,"TestAreaWithOverlap-out.itf");
+        IoxWriter writer=createItfWriter(out,td);
+        writer.write(new StartTransferEvent());
+        writer.write(new StartBasketEvent("Test1.TopicH","bid1"));
+        IomObject iomObj=new Iom_jObject("Test1.TopicH.TableH","10");
+        IomObject polyline=newPolyline();
+        
+        addCoord(polyline,2748676.899,1244197.336);
+        addArc(polyline,2748675.857,1244199.796,2748673.671,1244201.331);
+        addCoord(polyline,2748672.004,1244199.347);
+        addArc(polyline,2748673.387,1244197.676,2748673.901,1244195.569);
+        addCoord(polyline,2748673.962,1244190.827);
+        addArc(polyline,2748673.714,1244189.973,2748672.890,1244189.636);
+        addArc(polyline,2748675.312,1244189.803,2748677.646,1244190.469);
+        addArc(polyline,2748677.116,1244191.073,2748676.952,1244191.859);
+        addCoord(polyline,2748676.899,1244197.336);
+        IomObject polygon=newPolygon();
+        addBoundary(polygon,polyline);
+        iomObj.addattrobj("Form", polygon);
+        writer.write(new ObjectEvent(iomObj));
+        writer.write(new EndBasketEvent());
+        writer.write(new EndTransferEvent());
+        writer.close();
+        writer=null;
+        assertTrue(itfFileEqual(in, out));
+    }
 	
 }

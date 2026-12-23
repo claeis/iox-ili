@@ -41,6 +41,14 @@ public class ItfAreaPolygon2Linetable {
 	private Collection<IomObject> ioxlines=null;
 	private ObjectPoolManager recman=null;
 	private String iliqname=null;
+	private double maxOverlaps=0.0;
+	/**
+	 * @param maxOverlaps Toleranz gemaess WITHOUT OVERLAPS &gt; x; 0.0=keine Toleranz.
+	 */
+	public ItfAreaPolygon2Linetable(String iliqname1, ObjectPoolManager recman1,double maxOverlaps){
+		this(iliqname1,recman1);
+		this.maxOverlaps=maxOverlaps;
+	}
 	public ItfAreaPolygon2Linetable(String iliqname1, ObjectPoolManager recman1){
 		lines=new FileBasedCollection<CompoundCurve>(recman1,this.getClass().getSimpleName(),new CompoundCurveSerializer());
 		polygons=new java.util.ArrayList<Polygon>();
@@ -202,6 +210,7 @@ public class ItfAreaPolygon2Linetable {
 			{
 				CompoundCurveNoder noder=new CompoundCurveNoder(recman,(java.util.List)lines,false);
 				noder.setEnableCommonSegments(true);
+				noder.setMaxOverlaps(maxOverlaps);
 				if(!noder.isValid()){
 					for(Intersection is:noder.getIntersections()){
 						EhiLogger.logError("intersection tid1 "+is.getCurve1().getUserData()+", tid2 "+is.getCurve2().getUserData()+", coord "+is.getPt()[0].toString()+(is.getPt().length==2?(", coord2 "+is.getPt()[1].toString()):""));

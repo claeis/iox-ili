@@ -453,7 +453,7 @@ public class AdditionalConstraints23Test {
 		validator.validate(new EndTransferEvent());
 		// Asserts
 		assertTrue(logger.getErrs().size()==1);
-		assertEquals("Existence constraint AdditionalModelB.AdditionalTopicB.AdditionalClassB.Constraint1 is violated! The value of the attribute subAttr of AdditionalConstraints23.Topic.ClassG was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
+		assertEquals("Existence constraint AdditionalModelB.AdditionalTopicB.AdditionalClassB.Constraint1 is violated! The value <Andreas> of the attribute subAttr of AdditionalConstraints23.Topic.ClassG was not found in the condition class.", logger.getErrs().get(0).getEventMsg());
 	}
 	
 	// Es wird getestet ob die eigen erstellte Fehlermeldung ausgegeben wird, wenn die Value des Subattrs nicht in der View gefunden werden kann und validationConfig msg nicht leer ist.

@@ -2,6 +2,13 @@ ideas/open issues
 ----------------------------
 - add xml validation
 
+iox-ili 1.24.7 (2026-12-23)
+-----------------------------
+- ItfWriter2/ItfAreaPolygon2Linetable: fix valid self overlapping polygons (ili2db#597)
+- Xtf24Writer: fix ARC encoding (#170) 
+- Allow paths in constraint messages  (ilivalidator#391)
+- Existence constraint add missing value to message (ilivalidator#482)
+
 iox-ili 1.24.6 (2026-11-11)
 -----------------------------
 - Implement areAreasWithoutGaps/areAreasWithoutGaps2 (#162)

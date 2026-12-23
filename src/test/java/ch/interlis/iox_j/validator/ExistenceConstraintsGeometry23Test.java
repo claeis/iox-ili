@@ -8,6 +8,7 @@ import org.junit.Test;
 import ch.interlis.ili2c.metamodel.TransferDescription;
 import ch.interlis.iom.IomObject;
 import ch.interlis.iom_j.Iom_jObject;
+import ch.interlis.iox.IoxLogEvent;
 
 /**
  * EXISTENCE CONSTRAINT of a POLYLINE/SURFACE/AREA attribute against a COORD attribute
@@ -72,6 +73,12 @@ public class ExistenceConstraintsGeometry23Test {
         assertEquals(expectedMsg, logger.getErrs().get(0).getEventMsg());
     }
 
+    private static void assertErrorAt(IoxLogEvent err, String expectedMsg, double c1, double c2) {
+        assertEquals(expectedMsg, err.getEventMsg());
+        assertEquals(c1, err.getGeomC1(), 0.0);
+        assertEquals(c2, err.getGeomC2(), 0.0);
+    }
+
     // Data of the issue: line with 5 vertices, 6 points of which 5 are the vertices.
     @Test
     public void polylineAllVerticesExistInSeveralPoints_Ok() {
@@ -107,7 +114,28 @@ public class ExistenceConstraintsGeometry23Test {
                 punkt("p3", "500999.000", "100999.000"),
                 punkt("p5", "500000.000", "100000.000"),
                 punkt("p6", "500400.000", "100010.000"));
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie was not found in the condition class.");
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie.Constraint1 is violated! The control point <500300.000, 100000.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie was not found in the condition class.");
+        IoxLogEvent err = logger.getErrs().get(0);
+        assertEquals(500300.0, err.getGeomC1(), 0.0);
+        assertEquals(100000.0, err.getGeomC2(), 0.0);
+    }
+
+    // A custom message is kept as it is and logged once per missing control point, located at that point.
+    @Test
+    public void polylineVerticesMissingCustomMessage_Fail() {
+        IomObject line = linie("l1",
+                IomObjectHelper.createCoord("500000.000", "100000.000"),
+                IomObjectHelper.createCoord("500100.000", "100050.000"),
+                IomObjectHelper.createCoord("500300.000", "100000.000"));
+        ValidationConfig modelConfig = new ValidationConfig();
+        modelConfig.setConfigValue(ValidationConfig.PARAMETER, ValidationConfig.ALL_OBJECTS_ACCESSIBLE, ValidationConfig.TRUE);
+        modelConfig.setConfigValue(LINIE + ".Constraint1", ValidationConfig.MSG, "Stuetzpunkt fehlt");
+        LogCollector logger = ValidatorTestHelper.validateObjects(td, TOPIC, "b1", modelConfig,
+                line,
+                punkt("p1", "500000.000", "100000.000"));
+        assertEquals(logger.getErrs().toString(), 2, logger.getErrs().size());
+        assertErrorAt(logger.getErrs().get(0), "Stuetzpunkt fehlt ExistenceConstraintsGeometry23.Topic.Linie.Constraint1", 500100.0, 100050.0);
+        assertErrorAt(logger.getErrs().get(1), "Stuetzpunkt fehlt ExistenceConstraintsGeometry23.Topic.Linie.Constraint1", 500300.0, 100000.0);
     }
 
     @Test
@@ -123,7 +151,7 @@ public class ExistenceConstraintsGeometry23Test {
                 badLine,
                 punkt("p1", "500000.000", "100000.000"),
                 punkt("p2", "500100.000", "100050.000"));
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie was not found in the condition class.");
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie.Constraint1 is violated! The control point <500200.000, 100020.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie was not found in the condition class.");
     }
 
     // The intermediate point of an arc is not a control point and does not need to exist in the condition class.
@@ -152,7 +180,7 @@ public class ExistenceConstraintsGeometry23Test {
                 punkt("p1", "500000.000", "100000.000"),
                 punkt("p2", "500010.000", "100010.000"),
                 punkt("p4", "500030.000", "100000.000"));
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie was not found in the condition class.");
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie.Constraint1 is violated! The control point <500020.000, 100000.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie was not found in the condition class.");
     }
 
     @Test
@@ -202,7 +230,11 @@ public class ExistenceConstraintsGeometry23Test {
                 line,
                 punkt3d("p1", "500000.000", "100000.000", "400.000"),
                 punkt3d("p2", "500100.000", "100050.000", "999.000"));
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie3d.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie3d was not found in the condition class.");
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie3d.Constraint1 is violated! The control point <500100.000, 100050.000, 410.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie3d was not found in the condition class.");
+        IoxLogEvent err = logger.getErrs().get(0);
+        assertEquals(500100.0, err.getGeomC1(), 0.0);
+        assertEquals(100050.0, err.getGeomC2(), 0.0);
+        assertEquals(410.0, err.getGeomC3(), 0.0);
     }
 
     @Test
@@ -226,7 +258,7 @@ public class ExistenceConstraintsGeometry23Test {
                 line,
                 punkt3d("p1", "500000.000", "100000.000", "400.000"),
                 punkt3d("p3", "500020.000", "100000.000", "999.000"));
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie3d.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie3d was not found in the condition class.");
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie3d.Constraint1 is violated! The control point <500020.000, 100000.000, 410.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie3d was not found in the condition class.");
     }
 
     @Test
@@ -249,7 +281,7 @@ public class ExistenceConstraintsGeometry23Test {
         LogCollector logger = ValidatorTestHelper.validateObjects(td, TOPIC,
                 line,
                 punkt("p1", "500000.000", "100000.000"));
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.LinieDomain.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.LinieDomain was not found in the condition class.");
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.LinieDomain.Constraint1 is violated! The control point <500100.000, 100050.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.LinieDomain was not found in the condition class.");
     }
 
     @Test
@@ -285,7 +317,7 @@ public class ExistenceConstraintsGeometry23Test {
                 other,
                 punkt("p1", "500000.000", "100000.000"),
                 punkt("p2", "500200.000", "100020.000"));
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.LinieAlternativ.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.LinieAlternativ was not found in the condition class.");
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.LinieAlternativ.Constraint1 is violated! The control point <500100.000, 100050.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.LinieAlternativ was not found in the condition class.");
     }
 
     @Test
@@ -308,7 +340,19 @@ public class ExistenceConstraintsGeometry23Test {
                 punkt("p1", "500000.000", "100000.000"),
                 punkt("p2", "500000.000", "100100.000"),
                 punkt("p4", "500100.000", "100000.000"));
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Flaeche.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Flaeche was not found in the condition class.");
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Flaeche.Constraint1 is violated! The control point <500100.000, 100100.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Flaeche was not found in the condition class.");
+    }
+
+    // The start point of the boundary is also its end point: it is reported once.
+    @Test
+    public void surfaceStartPointMissing_Fail() {
+        IomObject surface = createObject(FLAECHE, "s1", IomObjectHelper.createRectangleGeometry("500000.000", "100000.000", "500100.000", "100100.000"));
+        LogCollector logger = ValidatorTestHelper.validateObjects(td, TOPIC,
+                surface,
+                punkt("p2", "500000.000", "100100.000"),
+                punkt("p3", "500100.000", "100100.000"),
+                punkt("p4", "500100.000", "100000.000"));
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Flaeche.Constraint1 is violated! The control point <500000.000, 100000.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Flaeche was not found in the condition class.");
     }
 
     @Test
@@ -343,7 +387,7 @@ public class ExistenceConstraintsGeometry23Test {
                 punkt("p5", "500020.000", "100020.000"),
                 punkt("p6", "500020.000", "100040.000"),
                 punkt("p8", "500040.000", "100020.000"));
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Flaeche.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Flaeche was not found in the condition class.");
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Flaeche.Constraint1 is violated! The control point <500040.000, 100040.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Flaeche was not found in the condition class.");
     }
 
     @Test
@@ -384,16 +428,18 @@ public class ExistenceConstraintsGeometry23Test {
                 punkt("p1", "500000.000", "100000.000"),
                 punkt("p2", "500000.000", "100100.000"),
                 punkt("p3", "500100.000", "100100.000"));
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Gebiet.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Gebiet was not found in the condition class.");
+        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Gebiet.Constraint1 is violated! The control point <500100.000, 100000.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Gebiet was not found in the condition class.");
     }
 
-    // Geometry without a condition object at all.
+    // Geometry without a condition object at all: every control point is reported, in transfer order.
     @Test
     public void polylineNoPointsAtAll_Fail() {
         IomObject line = linie("l1",
                 IomObjectHelper.createCoord("500000.000", "100000.000"),
                 IomObjectHelper.createCoord("500100.000", "100050.000"));
         LogCollector logger = ValidatorTestHelper.validateObjects(td, TOPIC, line);
-        assertSingleError(logger, "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie.Constraint1 is violated! The value of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie was not found in the condition class.");
+        assertEquals(logger.getErrs().toString(), 2, logger.getErrs().size());
+        assertErrorAt(logger.getErrs().get(0), "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie.Constraint1 is violated! The control point <500000.000, 100000.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie was not found in the condition class.", 500000.0, 100000.0);
+        assertErrorAt(logger.getErrs().get(1), "Existence constraint ExistenceConstraintsGeometry23.Topic.Linie.Constraint1 is violated! The control point <500100.000, 100050.000> of the attribute Geometrie of ExistenceConstraintsGeometry23.Topic.Linie was not found in the condition class.", 500100.0, 100050.0);
     }
 }

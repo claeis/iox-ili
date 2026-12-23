@@ -92,6 +92,51 @@ MODEL ErrorMsgTest23
 			!!@ ilivalid.msg = "This is the custom message for object with Attr {Attr} and existence constraint."
 			EXISTENCE CONSTRAINT Attr REQUIRED IN ErrorMsgTest23.Topic.ClassA : attrA2;
 		END ClassI;
-		
+
+		STRUCTURE StructJ =
+			name : TEXT;
+		END StructJ;
+
+		CLASS ClassJ =
+			items : BAG OF StructJ;
+			!!@ name = "constraint"
+			MANDATORY CONSTRAINT 0 == 1;
+		END ClassJ;
+
+		CLASS ClassK =
+			label : TEXT;
+		END ClassK;
+
+		ASSOCIATION ClassJClassK =
+			parent -- {0..1} ClassK;
+			item -- {0..*} ClassJ;
+		END ClassJClassK;
+
+		CLASS ClassL =
+			items : BAG OF StructJ;
+			!!@ name = "constraint"
+			!!@ ilivalid.msg = "Custom error message for {items->name}"
+			MANDATORY CONSTRAINT 0 == 1;
+		END ClassL;
+
+		STRUCTURE StructM =
+			code : TEXT;
+			subItems : BAG OF StructJ;
+			!!@ name = "constraint"
+			MANDATORY CONSTRAINT 0 == 1;
+		END StructM;
+
+		CLASS ClassM =
+			code : TEXT;
+			items : BAG OF StructM;
+		END ClassM;
+
+		ASSOCIATION ClassMClassK =
+			parentK -- {0..1} ClassK;
+			itemM -- {0..*} ClassM;
+			!!@ name = "constraint"
+			MANDATORY CONSTRAINT 0 == 1;
+		END ClassMClassK;
+
 	END Topic;
 END ErrorMsgTest23.

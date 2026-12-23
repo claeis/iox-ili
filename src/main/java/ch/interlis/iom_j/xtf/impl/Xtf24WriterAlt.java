@@ -464,10 +464,6 @@ import java.util.Map;
         */
 		try{
 			xout.writeStartElement(geomNs,"arc");
-			String a1=obj.getattrprim(Iom_jObject.ARC_A1,0);
-			writeElementStringOptional(geomNs,"a1",a1);
-			String a2=obj.getattrprim(Iom_jObject.ARC_A2,0);
-			writeElementStringOptional(geomNs,"a2",a2);
 			String c1=obj.getattrprim(Iom_jObject.COORD_C1,0);
 			writeElementStringOptional(geomNs,"c1",c1);
 			String c2=obj.getattrprim(Iom_jObject.COORD_C2,0);
@@ -476,6 +472,10 @@ import java.util.Map;
 			if(c3!=null){
 				writeElementStringOptional(geomNs,"c3",c3);
 			}
+            String a1=obj.getattrprim(Iom_jObject.ARC_A1,0);
+            writeElementStringOptional(geomNs,"a1",a1);
+            String a2=obj.getattrprim(Iom_jObject.ARC_A2,0);
+            writeElementStringOptional(geomNs,"a2",a2);
 			String r=obj.getattrprim(Iom_jObject.ARC_R,0);
 			if(r!=null){
 				writeElementStringOptional(geomNs,"a",r);
