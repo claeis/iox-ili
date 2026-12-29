@@ -1,0 +1,69 @@
+INTERLIS 2.3;
+
+MODEL SwappedNamesA (de) AT "http://www.interlis.ch/ili2c/tests/" VERSION "1" =
+
+	STRUCTURE StructA =
+		name1 : TEXT*10;
+		name2 : TEXT*10;
+	END StructA;
+
+	TOPIC TopicA =
+
+		CLASS ClassA =
+			name1 : TEXT*10;
+			name2 : TEXT*10;
+			name3 : BAG {0..*} OF StructA;
+			name4 : BAG {0..*} OF StructA;
+		END ClassA;
+
+		CLASS TargetA =
+		END TargetA;
+
+		ASSOCIATION assoc1 =
+			classA1 -- {0..*} ClassA;
+			role1 -- {0..1} TargetA;
+		END assoc1;
+
+		ASSOCIATION assoc2 =
+			classA2 -- {0..*} ClassA;
+			role2 -- {0..1} TargetA;
+		END assoc2;
+
+	END TopicA;
+
+END SwappedNamesA.
+
+MODEL SwappedNamesB (fr) AT "http://www.interlis.ch/ili2c/tests/" VERSION "1"
+TRANSLATION OF SwappedNamesA [ "1"]
+=
+
+	STRUCTURE StructB =
+		name2 : TEXT*10;
+		name1 : TEXT*10;
+	END StructB;
+
+	TOPIC TopicB =
+
+		CLASS ClassB =
+			name2 : TEXT*10;
+			name1 : TEXT*10;
+			name4 : BAG {0..*} OF StructB;
+			name3 : BAG {0..*} OF StructB;
+		END ClassB;
+
+		CLASS TargetB =
+		END TargetB;
+
+		ASSOCIATION assoc1b =
+			classB1 -- {0..*} ClassB;
+			role2 -- {0..1} TargetB;
+		END assoc1b;
+
+		ASSOCIATION assoc2b =
+			classB2 -- {0..*} ClassB;
+			role1 -- {0..1} TargetB;
+		END assoc2b;
+
+	END TopicB;
+
+END SwappedNamesB.

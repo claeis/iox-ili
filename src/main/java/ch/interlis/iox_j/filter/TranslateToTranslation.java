@@ -174,6 +174,7 @@ public class TranslateToTranslation implements IoxFilter {
 			iomObj.setobjecttag(destName);
 			
 			// handle attrs
+			IomObject srcValues=TranslationUtility.detachValues(iomObj,aclass);
 			Iterator iter = aclass.getAttributesAndRoles2();
 			while (iter.hasNext()) {
 				ViewableTransferElement obj = (ViewableTransferElement)iter.next();
@@ -184,7 +185,7 @@ public class TranslateToTranslation implements IoxFilter {
 						if(proxyType!=null && (proxyType instanceof ObjectType)){
 							// skip implicit particles (base-viewables) of views
 						}else{
-							translateAttrValue(iomObj,attr);
+							translateAttrValue(srcValues,iomObj,attr);
 						}
 					}
 				}
@@ -192,9 +193,8 @@ public class TranslateToTranslation implements IoxFilter {
 					RoleDef role = (RoleDef) obj.obj;
 					RoleDef destRole=(RoleDef)getTranslatedElement(role);
 					String roleName = role.getName();
-					if(iomObj.getattrvaluecount(roleName)>0){
-						IomObject structvalue = iomObj.getattrobj(roleName, 0);
-						iomObj.deleteattrobj(roleName, 0);
+					for(int rolei=0;rolei<srcValues.getattrvaluecount(roleName);rolei++){
+						IomObject structvalue = srcValues.getattrobj(roleName, rolei);
 						iomObj.addattrobj(destRole.getName(), structvalue);
 					}
 				}
@@ -212,9 +212,9 @@ public class TranslateToTranslation implements IoxFilter {
 		return destEle;
 	}
 
-	private void translateAttrValue(IomObject iomObj, AttributeDef attr) {
+	private void translateAttrValue(IomObject srcValues, IomObject iomObj, AttributeDef attr) {
 		String attrName=attr.getName();
-		int attrc=iomObj.getattrvaluecount(attrName);
+		int attrc=srcValues.getattrvaluecount(attrName);
 		if(attrc==0){
 			return;
 		}
@@ -233,15 +233,14 @@ public class TranslateToTranslation implements IoxFilter {
 		String destAttrName=destAttr.getName();
 		ArrayList<Object> values=new ArrayList<Object>();
 		for(int attri=0;attri<attrc;attri++){
-			String attrValue=iomObj.getattrprim(attrName,attri);
+			String attrValue=srcValues.getattrprim(attrName,attri);
 			if(attrValue!=null){
 				values.add(attrValue);
 			}else{
-				IomObject structValue=iomObj.getattrobj(attrName,attri);
+				IomObject structValue=srcValues.getattrobj(attrName,attri);
 				values.add(structValue);
 			}
 		}
-		iomObj.setattrundefined(attrName);
 		for(int attri=0;attri<attrc;attri++){
 			Object attrValue=values.get(attri);
 			if(attrValue!=null){

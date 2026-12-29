@@ -309,14 +309,21 @@ public class ReduceToBaseModel implements IoxFilter {
 		String destName=destClass.getScopedName();
 		iomObj.setobjecttag(destName);
 		
-		// handle attrs
+		// remove attrs that are not part of the base model
 		Iterator iter = aclass.getAttributesAndRoles2();
+		while (iter.hasNext()) {
+			Element srcEle=(Element)((ViewableTransferElement)iter.next()).obj;
+			if(srctag2destElement.get(srcEle.getScopedName())==null) {
+				iomObj.setattrundefined(srcEle.getName());
+			}
+		}
+		// handle attrs
+		IomObject srcValues=TranslationUtility.detachValues(iomObj,aclass);
+		iter = aclass.getAttributesAndRoles2();
 		while (iter.hasNext()) {
 			ViewableTransferElement srcProp = (ViewableTransferElement)iter.next();
 			Element destEle=(Element) srctag2destElement.get(((Element)srcProp.obj).getScopedName());
-			if(destEle==null) {
-				iomObj.setattrundefined(((Element)srcProp.obj).getName());
-			}else {
+			if(destEle!=null) {
 				if (srcProp.obj instanceof AttributeDef) {
 					AttributeDef attr = (AttributeDef) srcProp.obj;
 					if(!attr.isTransient()){
@@ -324,16 +331,15 @@ public class ReduceToBaseModel implements IoxFilter {
 						if(proxyType!=null && (proxyType instanceof ObjectType)){
 							// skip implicit particles (base-viewables) of views
 						}else{
-							translateAttrValue(iomObj,attr);
+							translateAttrValue(srcValues,iomObj,attr);
 						}
 					}
 				}else if (srcProp.obj instanceof RoleDef) {
                     RoleDef srcRole = (RoleDef) srcProp.obj;
                     RoleDef destRole=(RoleDef)getTranslatedElement(srcRole);
                     String srcRoleName = srcRole.getName();
-                    if(iomObj.getattrvaluecount(srcRoleName)>0){
-                        IomObject structvalue = iomObj.getattrobj(srcRoleName, 0);
-                        iomObj.deleteattrobj(srcRoleName, 0);
+                    for(int rolei=0;rolei<srcValues.getattrvaluecount(srcRoleName);rolei++){
+                        IomObject structvalue = srcValues.getattrobj(srcRoleName, rolei);
                         iomObj.addattrobj(destRole.getName(), structvalue);
                     }
 				}
@@ -351,9 +357,9 @@ public class ReduceToBaseModel implements IoxFilter {
 		return modelElement;
 	}
 
-	private void translateAttrValue(IomObject iomObj, AttributeDef srcAttr) {
+	private void translateAttrValue(IomObject srcValues, IomObject iomObj, AttributeDef srcAttr) {
 		String srcAttrName=srcAttr.getName();
-		int attrc=iomObj.getattrvaluecount(srcAttrName);
+		int attrc=srcValues.getattrvaluecount(srcAttrName);
 		if(attrc==0){
 			return;
 		}
@@ -372,15 +378,14 @@ public class ReduceToBaseModel implements IoxFilter {
 		
 		ArrayList<Object> attrValues=new ArrayList<Object>();
 		for(int attri=0;attri<attrc;attri++){
-			String attrValue=iomObj.getattrprim(srcAttrName,attri);
+			String attrValue=srcValues.getattrprim(srcAttrName,attri);
 			if(attrValue!=null){
 				attrValues.add(attrValue);
 			}else{
-				IomObject structValue=iomObj.getattrobj(srcAttrName,attri);
+				IomObject structValue=srcValues.getattrobj(srcAttrName,attri);
 				attrValues.add(structValue);
 			}
 		}
-		iomObj.setattrundefined(srcAttrName);
 		for(int attri=0;attri<attrc;attri++){
 			Object attrValue=attrValues.get(attri);
 			if(attrValue!=null){
